@@ -51,6 +51,8 @@
         </div>
 
         <div class="actions">
+          <span id="desk-report-count" class="muted desk-report-count">0 reports</span>
+
           <button
             id="seed-demo-btn"
             type="button"
@@ -70,7 +72,7 @@
       </div>
 
       <div class="notice">
-        <span class="badge synthetic-badge">
+        <span id="data-source-badge" class="badge synthetic-badge">
           SYNTHETIC DEMO DATA
         </span>
 
@@ -90,6 +92,10 @@
 
       <div id="fallback-banner" class="fallback-banner hidden" role="alert">
         Backend unavailable: showing sample data
+      </div>
+
+      <div id="mock-banner" class="mock-banner hidden" role="status">
+        Engine fallback result (mock)
       </div>
 
       <p id="status-msg" class="status-msg" role="status">

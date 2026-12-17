@@ -1155,3 +1155,26 @@ input[type="checkbox"] + label {
 .location-result-btn:hover {
   background: #f1f5f9;
 }
+
+.live-badge {
+  background-color: #def7ec;
+  color: #03543f;
+  border: 1px solid #84e1bc;
+}
+
+.desk-report-count {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mock-banner {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #fef3c7;
+  border: 1px solid #d97706;
+  color: #92400e;
+  font-weight: 600;
+  font-size: 14px;
+}

@@ -17,6 +17,7 @@
   let analysisLayer = null;
   let selectedLocationMarker = null;
   let lastReportCoords = [];
+  let demoSeeded = false;
 
   // --------------------------------------------------
   // HELPERS
@@ -151,11 +152,18 @@
     }
 
     const countEl = document.getElementById("report-count");
+    const deskCountEl = document.getElementById("desk-report-count");
     const listEl = document.getElementById("report-list");
 
     if (countEl) {
       countEl.textContent = String(reports.length);
     }
+
+    if (deskCountEl) {
+      deskCountEl.textContent = `${reports.length} report${reports.length === 1 ? "" : "s"}`;
+    }
+
+    updateDataSourceBadge(reports);
 
     if (listEl) {
       listEl.innerHTML = "";
@@ -235,12 +243,34 @@
   // SEED SYNTHETIC REPORTS
   // --------------------------------------------------
 
+  function updateDataSourceBadge(reports) {
+    const badge = document.getElementById("data-source-badge");
+    if (!badge) return;
+
+    const hasDemoIds =
+      Array.isArray(reports) &&
+      reports.some(function (r) {
+        return r && String(r.id || "").startsWith("R0");
+      });
+
+    if (demoSeeded || hasDemoIds) {
+      badge.textContent = "SYNTHETIC DEMO DATA";
+      badge.classList.add("synthetic-badge");
+      badge.classList.remove("live-badge");
+    } else {
+      badge.textContent = "LIVE CITIZEN REPORTS";
+      badge.classList.remove("synthetic-badge");
+      badge.classList.add("live-badge");
+    }
+  }
+
   async function seedDemo() {
     try {
       const result = await fetchJson("/api/demo/seed", {
         method: "POST"
       });
 
+      demoSeeded = true;
       setStatus(`Loaded ${result.seeded} synthetic demo reports.`);
 
       await loadReportsAndWaterway();
@@ -267,6 +297,17 @@
     if (!banner) return;
     if (visible) {
       banner.textContent = message || "Backend unavailable: showing sample data";
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  function setMockBanner(visible) {
+    const banner = document.getElementById("mock-banner");
+    if (!banner) return;
+    if (visible) {
+      banner.textContent = "Engine fallback result (mock)";
       banner.classList.remove("hidden");
     } else {
       banner.classList.add("hidden");
@@ -317,8 +358,7 @@
       </div>
 
       <p>
-        Observations have been grouped into illustrative incident clusters
-        for further human investigation.
+        ${totalReports} citizen reports were grouped into ${clusters.length} suspected clusters for human investigation.
       </p>
 
       <p class="warning-text">
@@ -781,11 +821,19 @@
   async function runReconstruction() {
     try {
       setFallbackBanner(false);
-      setStatus("Running incident reconstruction...");
+      setMockBanner(false);
+      setStatus("Refreshing reports and running incident reconstruction...");
+
+      await loadReportsAndWaterway();
 
       const result = await fetchJson("/api/reconstruct", {
         method: "POST"
       });
+
+      const hasMockWarning = (result.warnings || []).some(function (w) {
+        return String(w).toLowerCase().includes("mock");
+      });
+      setMockBanner(hasMockWarning);
 
       renderEngineResult(result);
       setStatus("Incident reconstruction complete.");
