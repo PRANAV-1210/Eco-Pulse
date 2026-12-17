@@ -1,0 +1,130 @@
+{
+  "engine_version": "0.1.0-demo",
+  "assumptions": [
+    "All demo reports and candidate scores are synthetic.",
+    "Reports are grouped using illustrative spatial and symptom similarity.",
+    "Candidate locations are investigation leads, not confirmed pollution sources.",
+    "Exposure is a screening scenario and not a real hydrological prediction."
+  ],
+  "report_assessments": [
+    {
+      "report_id": "synth-001",
+      "quality_score": 75,
+      "flags": ["Synthetic demo report"],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "synth-002",
+      "quality_score": 70,
+      "flags": ["Synthetic demo report"],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "synth-003",
+      "quality_score": 80,
+      "flags": ["Synthetic demo report"],
+      "duplicate_of": null
+    }
+  ],
+  "clusters": [
+    {
+      "cluster_id": "clu-demo-001",
+      "report_ids": ["synth-001", "synth-002", "synth-003"],
+      "category_group": "water_pollution",
+      "start": "2026-12-17T09:00:00Z",
+      "end": "2026-12-17T10:30:00Z",
+      "hotspot": {
+        "lat": 12.9732,
+        "lon": 77.5958
+      },
+      "timeline": [
+        {
+          "report_id": "synth-001",
+          "timestamp": "2026-12-17T09:00:00Z",
+          "summary": "Synthetic observation of foam near the waterway."
+        },
+        {
+          "report_id": "synth-002",
+          "timestamp": "2026-12-17T09:45:00Z",
+          "summary": "Synthetic observation of unusual odor near the same area."
+        },
+        {
+          "report_id": "synth-003",
+          "timestamp": "2026-12-17T10:30:00Z",
+          "summary": "Synthetic observation of fish mortality downstream."
+        }
+      ],
+      "why_connected": [
+        "Observations are located within an illustrative nearby area.",
+        "Reports concern potentially related waterway symptoms.",
+        "Reported times form a short illustrative incident window."
+      ]
+    }
+  ],
+  "unclustered": [],
+  "candidates": [
+    {
+      "node_id": "node-demo-01",
+      "name": "Suspected upstream discharge point A",
+      "lat": 12.9760,
+      "lon": 77.6010,
+      "score": 78,
+      "explained_report_ids": ["synth-001", "synth-002"],
+      "contradicting_report_ids": ["synth-003"],
+      "reasons": [
+        "Illustrative upstream position relative to the cluster hotspot.",
+        "Could be consistent with the first two observations under the demo assumptions.",
+        "Downstream fish mortality is not independently explained by this candidate."
+      ]
+    },
+    {
+      "node_id": "node-demo-02",
+      "name": "Suspected drainage junction B",
+      "lat": 12.9680,
+      "lon": 77.5900,
+      "score": 61,
+      "explained_report_ids": ["synth-002", "synth-003"],
+      "contradicting_report_ids": ["synth-001"],
+      "reasons": [
+        "Illustrative location near the downstream report area.",
+        "Could be consistent with odor and fish mortality observations.",
+        "Does not fully explain the earliest foam observation."
+      ]
+    }
+  ],
+  "priority": {
+    "score": 72,
+    "level": "High",
+    "factors": [
+      {
+        "name": "Multiple related observations",
+        "points": 25,
+        "explanation": "Three synthetic reports are grouped into one illustrative incident."
+      },
+      {
+        "name": "Potential ecological impact",
+        "points": 30,
+        "explanation": "The demo cluster includes a wildlife mortality observation."
+      },
+      {
+        "name": "Evidence quality",
+        "points": 17,
+        "explanation": "Illustrative report quality scores suggest further verification is worthwhile."
+      }
+    ]
+  },
+  "exposure": {
+    "downstream_node_ids": ["node-demo-downstream-01"],
+    "assumptions": [
+      "Downstream direction is illustrative and not based on verified flow measurements.",
+      "No real pollutant concentration, travel time, or affected population is estimated.",
+      "This is a scenario for investigation planning, not a contamination forecast."
+    ]
+  },
+  "warnings": [
+    "Synthetic demo result. Not a real environmental incident assessment.",
+    "Candidate locations are suspected leads, not confirmed sources or polluters.",
+    "Priority score is an operational screening score, not a probability.",
+    "No field sampling, laboratory testing, or verified water-flow data is available."
+  ]
+}
