@@ -22,6 +22,7 @@ from jinja2 import TemplateNotFound
 from backend.db import (
     VALID_CATEGORIES,
     VALID_SYMPTOMS,
+    delete_all_reports,
     get_all_reports,
     get_report,
     init_db,
@@ -251,6 +252,14 @@ def api_seed_demo():
     return jsonify({"seeded": len(stored), "synthetic": True, "reports": stored}), 201
 
 
+# extra route, not in docs/api_contract.md
+@app.post("/api/demo/reset")
+def api_reset_demo():
+    """Delete all stored reports and return the deleted count."""
+    deleted = delete_all_reports(db_path=_db_path())
+    return jsonify({"deleted": deleted, "synthetic": True}), 200
+
+
 @app.post("/api/reconstruct")
 def api_reconstruct():
     """Run incident reconstruction on all stored reports and return ENGINE RESULT."""
@@ -263,14 +272,34 @@ def api_reconstruct():
 
 @app.get("/api/waterway")
 def api_waterway():
-    """Return configured demo waterway nodes or an empty list."""
+    """Return configured demo waterway nodes as full objects, or an empty list."""
     try:
         from analysis.waterway import NODES  # type: ignore import-not-found
+    except Exception:
+        return jsonify([]), 200
 
-        nodes = list(NODES)
-    except ImportError:
+    if isinstance(NODES, dict):
+        nodes = [
+            {
+                "id": str(node_id),
+                "node_id": str(node_id),
+                **(dict(node_data) if isinstance(node_data, dict) else {}),
+            }
+            for node_id, node_data in NODES.items()
+        ]
+    elif isinstance(NODES, (list, tuple)):
         nodes = []
-    return jsonify(nodes)
+        for idx, item in enumerate(NODES):
+            if isinstance(item, dict):
+                node_copy = dict(item)
+                node_key = node_copy.get("node_id") or node_copy.get("id") or f"node-{idx + 1}"
+                node_copy.setdefault("id", str(node_key))
+                node_copy.setdefault("node_id", str(node_key))
+                nodes.append(node_copy)
+    else:
+        nodes = []
+
+    return jsonify(nodes), 200
 
 
 init_db()

@@ -147,6 +147,17 @@ def count_reports(db_path: str | Path | None = None) -> int:
     return int(row["cnt"]) if row is not None else 0
 
 
+def delete_all_reports(db_path: str | Path | None = None) -> int:
+    """Delete all stored reports and return the number of deleted rows."""
+    init_db(db_path)
+    with closing(get_connection(db_path)) as conn:
+        with conn:
+            row = conn.execute("SELECT COUNT(*) AS cnt FROM reports").fetchone()
+            deleted = int(row["cnt"]) if row is not None else 0
+            conn.execute("DELETE FROM reports")
+    return deleted
+
+
 def insert_report(report: dict, db_path: str | Path | None = None) -> dict:
     """Insert a single REPORT record and return it. Raises IntegrityError on duplicate id."""
     init_db(db_path)

@@ -20,7 +20,7 @@ _ORIGINAL_DB_ENV = os.environ.get("ECOPULSE_DB_PATH")
 os.environ["ECOPULSE_DB_PATH"] = str(Path(_IMPORT_TEMP_DIR.name) / "import_init.db")
 
 from backend.app import _validate_incoming_report, app  # noqa: E402
-from backend.db import count_reports, init_db  # noqa: E402
+from backend.db import count_reports, init_db, insert_reports  # noqa: E402
 from backend.demo_fallback import FALLBACK_DEMO_REPORTS  # noqa: E402
 from backend.engine_adapter import MOCK_WARNING  # noqa: E402
 
@@ -359,6 +359,89 @@ class ReportApiTestCase(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.headers.get("X-Engine"), "real")
         self.assertEqual(res.get_json(), known_result)
+
+    def test_waterway_returns_full_node_objects(self) -> None:
+        res = self.client.get("/api/waterway")
+        self.assertEqual(res.status_code, 200)
+        nodes = res.get_json()
+        self.assertIsInstance(nodes, list)
+        self.assertGreater(len(nodes), 0)
+        for node in nodes:
+            self.assertIsInstance(node, dict)
+            self.assertIn("id", node)
+            self.assertIn("node_id", node)
+            self.assertEqual(node["id"], node["node_id"])
+            self.assertIsInstance(node["lat"], (int, float))
+            self.assertIsInstance(node["lon"], (int, float))
+            self.assertIn("name", node)
+
+    def test_waterway_returns_empty_list_when_import_fails(self) -> None:
+        with patch.dict(sys.modules, {"analysis.waterway": None}):
+            res = self.client.get("/api/waterway")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.get_json(), [])
+
+    def test_reconstruct_mixed_naive_and_z_timestamps_real_engine(self) -> None:
+        seed_res = self.client.post("/api/demo/seed")
+        self.assertEqual(seed_res.status_code, 201)
+
+        extra = self._valid_payload(
+            id="rep-z-mixed",
+            reporter_id="u99",
+            lat=17.5042,
+            lon=78.3135,
+            timestamp="2026-12-15T10:30:00Z",
+            category="water_pollution",
+            symptom="foam",
+            severity=4,
+            description="[synthetic] Mixed Z-timestamp report near outfall.",
+        )
+        post_res = self.client.post("/api/reports", json=extra)
+        self.assertEqual(post_res.status_code, 201)
+
+        res = self.client.post("/api/reconstruct")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.headers.get("X-Engine"), "real")
+        body = res.get_json()
+        self.assertEqual(set(body.keys()), ENGINE_RESULT_KEYS)
+        self.assertEqual(body["engine_version"], "0.1.0")
+        self.assertFalse(any(w.startswith("Engine error:") for w in body["warnings"]))
+        self.assertIn("rep-z-mixed", [a["report_id"] for a in body["report_assessments"]])
+        self.assertGreater(len(body["clusters"]), 0)
+        cluster_ids = body["clusters"][0]["report_ids"]
+        self.assertIn("rep-z-mixed", cluster_ids)
+        self.assertLess(cluster_ids.index("R003"), cluster_ids.index("rep-z-mixed"))
+        self.assertLess(cluster_ids.index("rep-z-mixed"), cluster_ids.index("R004"))
+
+    def test_reconstruct_all_z_timestamps_real_engine(self) -> None:
+        insert_reports(FALLBACK_DEMO_REPORTS, db_path=self.db_path)
+        res = self.client.post("/api/reconstruct")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.headers.get("X-Engine"), "real")
+        body = res.get_json()
+        self.assertEqual(set(body.keys()), ENGINE_RESULT_KEYS)
+        self.assertEqual(body["engine_version"], "0.1.0")
+        self.assertFalse(any(w.startswith("Engine error:") for w in body["warnings"]))
+        self.assertEqual(len(body["report_assessments"]), len(FALLBACK_DEMO_REPORTS))
+
+    def test_demo_reset_seed_cycle(self) -> None:
+        first_seed = self.client.post("/api/demo/seed")
+        self.assertEqual(first_seed.status_code, 201)
+        seeded_count = first_seed.get_json()["seeded"]
+        self.assertEqual(count_reports(self.db_path), seeded_count)
+
+        reset_res = self.client.post("/api/demo/reset")
+        self.assertEqual(reset_res.status_code, 200)
+        self.assertEqual(
+            reset_res.get_json(),
+            {"deleted": seeded_count, "synthetic": True},
+        )
+        self.assertEqual(count_reports(self.db_path), 0)
+
+        second_seed = self.client.post("/api/demo/seed")
+        self.assertEqual(second_seed.status_code, 201)
+        self.assertEqual(second_seed.get_json()["seeded"], seeded_count)
+        self.assertEqual(count_reports(self.db_path), seeded_count)
 
 
 if __name__ == "__main__":
