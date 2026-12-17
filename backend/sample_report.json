@@ -1,0 +1,12 @@
+{
+  "id": "rep-synth001",
+  "reporter_id": "citizen-synth-01",
+  "lat": 12.9716,
+  "lon": 77.5946,
+  "timestamp": "2026-12-17T10:30:00Z",
+  "category": "water_pollution",
+  "symptom": "foam",
+  "severity": 4,
+  "description": "Synthetic sample report: suspected white foam observed near the canal bend.",
+  "has_photo": true
+}
