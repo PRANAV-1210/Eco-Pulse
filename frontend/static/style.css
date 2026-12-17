@@ -1098,3 +1098,18 @@ input[type="checkbox"] + label {
     text-align: left;
   }
 }
+
+.hidden {
+  display: none !important;
+}
+
+.fallback-banner {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: #fde8e8;
+  border: 1px solid #e02424;
+  color: #9b1c1c;
+  font-weight: 600;
+  font-size: 14px;
+}

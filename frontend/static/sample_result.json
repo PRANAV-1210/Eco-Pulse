@@ -34,8 +34,8 @@
       "start": "2026-12-17T09:00:00Z",
       "end": "2026-12-17T10:30:00Z",
       "hotspot": {
-        "lat": 12.9732,
-        "lon": 77.5958
+        "lat": 17.5030,
+        "lon": 78.3140
       },
       "timeline": [
         {
@@ -66,8 +66,8 @@
     {
       "node_id": "node-demo-01",
       "name": "Suspected upstream discharge point A",
-      "lat": 12.9760,
-      "lon": 77.6010,
+      "lat": 17.5120,
+      "lon": 78.3060,
       "score": 78,
       "explained_report_ids": ["synth-001", "synth-002"],
       "contradicting_report_ids": ["synth-003"],
@@ -80,8 +80,8 @@
     {
       "node_id": "node-demo-02",
       "name": "Suspected drainage junction B",
-      "lat": 12.9680,
-      "lon": 77.5900,
+      "lat": 17.5040,
+      "lon": 78.3130,
       "score": 61,
       "explained_report_ids": ["synth-002", "synth-003"],
       "contradicting_report_ids": ["synth-001"],

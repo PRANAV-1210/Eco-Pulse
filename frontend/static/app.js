@@ -13,7 +13,9 @@
 
   let map = null;
   let reportLayer = null;
+  let waterwayLayer = null;
   let analysisLayer = null;
+  let lastReportCoords = [];
 
   // --------------------------------------------------
   // STATUS MESSAGE
@@ -38,6 +40,7 @@
     }).addTo(map);
 
     reportLayer = L.layerGroup().addTo(map);
+    waterwayLayer = L.layerGroup().addTo(map);
     analysisLayer = L.layerGroup().addTo(map);
 
     // Citizen report map click fills coordinates
@@ -129,6 +132,8 @@
       });
     }
 
+    lastReportCoords = reportCoords;
+
     // Fit map to all citizen report markers
     if (map && reportCoords.length > 0) {
       map.fitBounds(L.latLngBounds(reportCoords), {
@@ -151,10 +156,12 @@
 
       renderReports(reports);
 
-      if (map && Array.isArray(waterway) && waterway.length > 0) {
+      if (map && waterwayLayer && Array.isArray(waterway)) {
+        waterwayLayer.clearLayers();
         const coords = [];
 
         waterway.forEach(function (node) {
+          if (!node || typeof node !== "object") return;
           const lat = Number(node.lat);
           const lon = Number(node.lon);
 
@@ -168,7 +175,7 @@
               fillOpacity: 0.8
             })
               .bindPopup(`Waterway Node: ${node.name || node.node_id || "node"}`)
-              .addTo(map);
+              .addTo(waterwayLayer);
           }
         });
 
@@ -177,7 +184,7 @@
             color: "#2b6cb0",
             weight: 2,
             dashArray: "4 4"
-          }).addTo(map);
+          }).addTo(waterwayLayer);
         }
       }
     } catch (error) {
@@ -207,15 +214,33 @@
   // SAMPLE ENGINE RESULT
   // --------------------------------------------------
 
+  function setFallbackBanner(visible, message) {
+    let banner = document.getElementById("fallback-banner");
+    if (!banner && visible) {
+      banner = document.createElement("div");
+      banner.id = "fallback-banner";
+      banner.className = "fallback-banner";
+      banner.setAttribute("role", "alert");
+      if (statusEl && statusEl.parentNode) {
+        statusEl.parentNode.insertBefore(banner, statusEl);
+      }
+    }
+    if (!banner) return;
+    if (visible) {
+      banner.textContent = message || "Backend unavailable: showing sample data";
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
   async function loadSampleResult() {
     const result = await fetchJson("/static/sample_result.json");
 
     renderEngineResult(result);
-
-    setStatus(
-      "Synthetic demo reconstruction complete. " +
-      "This is an illustrative result, not a real incident assessment."
-    );
+    setFallbackBanner(true, "Backend unavailable: showing sample data");
+    setStatus("Backend unavailable: showing sample data");
+    return result;
   }
 
   // --------------------------------------------------
@@ -684,9 +709,10 @@
         .addTo(analysisLayer);
     });
 
-    // Zoom to analysis features
-    if (analysisCoords.length > 0) {
-      map.fitBounds(L.latLngBounds(analysisCoords), {
+    // Fit map bounds to reports and candidates (plus cluster hotspots)
+    const boundsCoords = lastReportCoords.concat(analysisCoords);
+    if (map && boundsCoords.length > 0) {
+      map.fitBounds(L.latLngBounds(boundsCoords), {
         padding: [45, 45],
         maxZoom: 14
       });
@@ -715,14 +741,22 @@
 
   async function runReconstruction() {
     try {
-      setStatus("Loading synthetic incident reconstruction...");
+      setFallbackBanner(false);
+      setStatus("Running incident reconstruction...");
 
-      // Load local synthetic result for frontend demo
-      const result = await loadSampleResult();
+      const result = await fetchJson("/api/reconstruct", {
+        method: "POST"
+      });
 
+      renderEngineResult(result);
+      setStatus("Incident reconstruction complete.");
       return result;
     } catch (error) {
-      setStatus("Reconstruction failed: " + error.message);
+      try {
+        return await loadSampleResult();
+      } catch (sampleError) {
+        setStatus("Reconstruction failed: " + error.message);
+      }
     }
   }
 
