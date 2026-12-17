@@ -31,16 +31,21 @@
         <button id="seed-demo-btn" type="button" class="btn secondary">Load Synthetic Demo Reports</button>
       </div>
       <div class="location-search">
-  <input
-    type="text"
-    id="location-search"
-    placeholder="Search a place, e.g. Jubilee Hills, Hyderabad"
-  />
+        <input
+          type="text"
+          id="location-search"
+          placeholder="Search a place, e.g. Woxsen, Hitech City, Hyderabad"
+        />
 
-  <button id="location-search-btn" class="btn primary" type="button">
-    Search Location
-  </button>
-</div>
+        <button id="location-search-btn" class="btn primary" type="button">
+          Search Location
+        </button>
+
+        <button id="use-my-location-btn" class="btn secondary" type="button">
+          Use my location
+        </button>
+      </div>
+      <ul id="location-results" class="location-results hidden" aria-label="Location search results"></ul>
       <p class="hint">Click anywhere on the map to populate coordinates for a new report. Demo data is synthetic.</p>
       <div id="map" class="map-box"></div>
     </section>

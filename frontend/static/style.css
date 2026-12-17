@@ -1113,3 +1113,45 @@ input[type="checkbox"] + label {
   font-weight: 600;
   font-size: 14px;
 }
+
+.location-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.location-search input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.location-results {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.location-results li + li {
+  border-top: 1px solid #e2e8f0;
+}
+
+.location-result-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.location-result-btn:hover {
+  background: #f1f5f9;
+}

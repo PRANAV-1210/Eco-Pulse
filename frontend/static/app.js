@@ -15,15 +15,52 @@
   let reportLayer = null;
   let waterwayLayer = null;
   let analysisLayer = null;
+  let selectedLocationMarker = null;
   let lastReportCoords = [];
 
   // --------------------------------------------------
-  // STATUS MESSAGE
+  // HELPERS
   // --------------------------------------------------
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
 
   function setStatus(message) {
     if (statusEl) {
       statusEl.textContent = message;
+    }
+  }
+
+  function setSelectedLocation(lat, lon, label, options) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      return;
+    }
+
+    const latInput = document.getElementById("lat");
+    const lonInput = document.getElementById("lon");
+    if (latInput && lonInput) {
+      latInput.value = lat.toFixed(6);
+      lonInput.value = lon.toFixed(6);
+    }
+
+    if (map && typeof L !== "undefined") {
+      const popupHtml = `<strong>${escapeHtml(label || "Selected location")}</strong><br>${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+      if (!selectedLocationMarker) {
+        selectedLocationMarker = L.marker([lat, lon]).addTo(map);
+      } else {
+        selectedLocationMarker.setLatLng([lat, lon]);
+      }
+      selectedLocationMarker.bindPopup(popupHtml).openPopup();
+
+      if (options && options.fly) {
+        map.flyTo([lat, lon], 15);
+      }
     }
   }
 
@@ -43,16 +80,14 @@
     waterwayLayer = L.layerGroup().addTo(map);
     analysisLayer = L.layerGroup().addTo(map);
 
-    // Citizen report map click fills coordinates
+    // Citizen report map click moves single marker and fills coordinates
     if (page === "index") {
       map.on("click", function (event) {
-        const latInput = document.getElementById("lat");
-        const lonInput = document.getElementById("lon");
-
-        if (latInput && lonInput) {
-          latInput.value = event.latlng.lat.toFixed(6);
-          lonInput.value = event.latlng.lng.toFixed(6);
-        }
+        setSelectedLocation(
+          event.latlng.lat,
+          event.latlng.lng,
+          "Selected report location"
+        );
       });
     }
   }
@@ -103,9 +138,9 @@
           fillOpacity: 0.85
         })
           .bindPopup(
-            `<strong>${report.id}</strong><br>
-             ${report.category} (${report.symptom})<br>
-             ${report.description || ""}`
+            `<strong>${escapeHtml(report.id)}</strong><br>
+             ${escapeHtml(report.category)} (${escapeHtml(report.symptom)})<br>
+             ${escapeHtml(report.description || "")}`
           )
           .addTo(reportLayer);
       });
@@ -174,7 +209,7 @@
               fillColor: "#63b3ed",
               fillOpacity: 0.8
             })
-              .bindPopup(`Waterway Node: ${node.name || node.node_id || "node"}`)
+              .bindPopup(`Waterway Node: ${escapeHtml(node.name || node.node_id || "node")}`)
               .addTo(waterwayLayer);
           }
         });
@@ -311,11 +346,11 @@
       return `
         <div class="factor-row">
           <div class="factor-header">
-            <strong>${factor.name}</strong>
-            <span>+${factor.points}</span>
+            <strong>${escapeHtml(factor.name)}</strong>
+            <span>+${escapeHtml(factor.points)}</span>
           </div>
 
-          <p>${factor.explanation}</p>
+          <p>${escapeHtml(factor.explanation)}</p>
         </div>
       `;
     }).join("");
@@ -324,10 +359,10 @@
       <div class="priority-score">
         <div>
           <span class="muted">Screening Priority</span>
-          <h2>${score}<span>/100</span></h2>
+          <h2>${escapeHtml(score)}<span>/100</span></h2>
         </div>
 
-        <span class="priority-level">${priority.level}</span>
+        <span class="priority-level">${escapeHtml(priority.level)}</span>
       </div>
 
       <div class="score-track">
@@ -367,22 +402,22 @@
       return `
         <div class="cluster-card">
           <div class="cluster-header">
-            <strong>${cluster.cluster_id}</strong>
+            <strong>${escapeHtml(cluster.cluster_id)}</strong>
             <span class="suspected-label">SUSPECTED</span>
           </div>
 
-          <p><strong>Category:</strong> ${cluster.category_group}</p>
+          <p><strong>Category:</strong> ${escapeHtml(cluster.category_group)}</p>
 
           <p><strong>Reports:</strong> ${reportIDs.length}</p>
 
-          <p><strong>Start:</strong> ${formatDate(cluster.start)}</p>
+          <p><strong>Start:</strong> ${escapeHtml(formatDate(cluster.start))}</p>
 
-          <p><strong>End:</strong> ${formatDate(cluster.end)}</p>
+          <p><strong>End:</strong> ${escapeHtml(formatDate(cluster.end))}</p>
 
           <h4>Why connected?</h4>
 
           <ul>
-            ${connectedReasons.map(reason => `<li>${reason}</li>`).join("")}
+            ${connectedReasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}
           </ul>
         </div>
       `;
@@ -421,16 +456,16 @@
           <div class="candidate-header">
             <div>
               <span class="candidate-rank">#${index + 1} Investigation Lead</span>
-              <h3>${candidate.name}</h3>
+              <h3>${escapeHtml(candidate.name)}</h3>
               <span class="suspected-label">SUSPECTED — NOT CONFIRMED</span>
             </div>
 
             <div class="candidate-score">
-              ${candidate.score}<span>/100</span>
+              ${escapeHtml(candidate.score)}<span>/100</span>
             </div>
           </div>
 
-          <p><strong>Node:</strong> ${candidate.node_id}</p>
+          <p><strong>Node:</strong> ${escapeHtml(candidate.node_id)}</p>
 
           <p>
             <strong>Coordinates:</strong>
@@ -441,18 +476,18 @@
           <h4>Reasons supporting this lead</h4>
 
           <ul>
-            ${reasons.map(reason => `<li>${reason}</li>`).join("")}
+            ${reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join("")}
           </ul>
 
           <div class="evidence-grid">
             <div class="evidence-positive">
               <h4>Evidence explained</h4>
-              <p>${explains.length ? explains.join(", ") : "No reports explained."}</p>
+              <p>${explains.length ? escapeHtml(explains.join(", ")) : "No reports explained."}</p>
             </div>
 
             <div class="evidence-negative">
               <h4>Evidence not explained / contradicting</h4>
-              <p>${contradicts.length ? contradicts.join(", ") : "No contradicting reports listed."}</p>
+              <p>${contradicts.length ? escapeHtml(contradicts.join(", ")) : "No contradicting reports listed."}</p>
             </div>
           </div>
 
@@ -500,14 +535,14 @@
               <div class="timeline-marker"></div>
 
               <div class="timeline-content">
-                <span class="timeline-time">${formatDate(event.timestamp)}</span>
+                <span class="timeline-time">${escapeHtml(formatDate(event.timestamp))}</span>
 
-                <strong>${event.report_id}</strong>
+                <strong>${escapeHtml(event.report_id)}</strong>
 
-                <p>${event.summary}</p>
+                <p>${escapeHtml(event.summary)}</p>
 
                 <span class="muted">
-                  Cluster: ${event.cluster_id}
+                  Cluster: ${escapeHtml(event.cluster_id)}
                 </span>
               </div>
             </div>
@@ -535,7 +570,7 @@
 
       ${
         downstream.length
-          ? `<ul>${downstream.map(node => `<li>${node}</li>`).join("")}</ul>`
+          ? `<ul>${downstream.map(node => `<li>${escapeHtml(node)}</li>`).join("")}</ul>`
           : "<p>No downstream nodes listed.</p>"
       }
 
@@ -543,7 +578,7 @@
 
       ${
         assumptions.length
-          ? `<ul>${assumptions.map(item => `<li>${item}</li>`).join("")}</ul>`
+          ? `<ul>${assumptions.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
           : "<p>No exposure assumptions returned.</p>"
       }
 
@@ -576,21 +611,21 @@
       return `
         <div class="assessment-row">
           <div>
-            <strong>${assessment.report_id}</strong>
+            <strong>${escapeHtml(assessment.report_id)}</strong>
 
             <p class="muted">
-              ${flags.length ? flags.join(", ") : "No flags"}
+              ${flags.length ? escapeHtml(flags.join(", ")) : "No flags"}
             </p>
 
             ${
               assessment.duplicate_of
-                ? `<p>Possible duplicate of ${assessment.duplicate_of}</p>`
+                ? `<p>Possible duplicate of ${escapeHtml(assessment.duplicate_of)}</p>`
                 : ""
             }
           </div>
 
           <div class="quality-score">
-            ${assessment.quality_score}<span>/100</span>
+            ${escapeHtml(assessment.quality_score)}<span>/100</span>
           </div>
         </div>
       `;
@@ -614,7 +649,7 @@
 
       ${
         assumptions.length
-          ? `<ul>${assumptions.map(item => `<li>${item}</li>`).join("")}</ul>`
+          ? `<ul>${assumptions.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
           : "<p>None returned.</p>"
       }
 
@@ -622,7 +657,7 @@
 
       ${
         warnings.length
-          ? `<ul class="warning-list">${warnings.map(item => `<li>${item}</li>`).join("")}</ul>`
+          ? `<ul class="warning-list">${warnings.map(item => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
           : "<p>None returned.</p>"
       }
     `;
@@ -676,8 +711,8 @@
         weight: 3
       })
         .bindPopup(`
-          <strong>Suspected Cluster ${cluster.cluster_id}</strong><br>
-          Category: ${cluster.category_group}<br>
+          <strong>Suspected Cluster ${escapeHtml(cluster.cluster_id)}</strong><br>
+          Category: ${escapeHtml(cluster.category_group)}<br>
           Reports: ${(cluster.report_ids || []).length}<br>
           <em>Investigation lead only</em>
         `)
@@ -702,8 +737,8 @@
       })
         .bindPopup(`
           <strong>Suspected Source Lead</strong><br>
-          ${candidate.name}<br>
-          Score: ${candidate.score}/100<br>
+          ${escapeHtml(candidate.name)}<br>
+          Score: ${escapeHtml(candidate.score)}/100<br>
           <em>Not a confirmed polluter</em>
         `)
         .addTo(analysisLayer);
@@ -816,6 +851,177 @@
       } catch (error) {
         setStatus("Report submission failed: " + error.message);
       }
+    });
+  }
+
+  // --------------------------------------------------
+  // LOCATION SEARCH & GEOLOCATION (INDEX PAGE)
+  // --------------------------------------------------
+
+  const OFFLINE_PRESETS = [
+    { name: "Woxsen University (Kamkole)", lat: 17.6435, lon: 77.8012 },
+    { name: "Hitech City, Hyderabad", lat: 17.4435, lon: 78.3772 },
+    { name: "Gachibowli, Hyderabad", lat: 17.4401, lon: 78.3489 },
+    { name: "Hussain Sagar, Hyderabad", lat: 17.4239, lon: 78.4738 },
+    { name: "Secunderabad, Telangana", lat: 17.4399, lon: 78.4983 },
+    { name: "Charminar, Hyderabad", lat: 17.3616, lon: 78.4747 }
+  ];
+
+  const locationInput = document.getElementById("location-search");
+  const locationBtn = document.getElementById("location-search-btn");
+  const locationResultsEl = document.getElementById("location-results");
+  const useMyLocationBtn = document.getElementById("use-my-location-btn");
+
+  function renderLocationResults(items) {
+    if (!locationResultsEl) return;
+
+    locationResultsEl.innerHTML = "";
+    if (!items || items.length === 0) {
+      locationResultsEl.classList.add("hidden");
+      return;
+    }
+
+    items.slice(0, 5).forEach(function (item) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "location-result-btn";
+      btn.textContent = item.label;
+
+      btn.addEventListener("click", function () {
+        setSelectedLocation(item.lat, item.lon, item.label, { fly: true });
+        locationResultsEl.classList.add("hidden");
+        setStatus(`Selected location: ${item.label}`);
+      });
+
+      li.appendChild(btn);
+      locationResultsEl.appendChild(li);
+    });
+
+    locationResultsEl.classList.remove("hidden");
+  }
+
+  async function runLocationSearch() {
+    if (!locationInput) return;
+
+    const query = locationInput.value.trim();
+    if (!query) {
+      renderLocationResults([]);
+      setStatus("Enter a place name to search.");
+      return;
+    }
+
+    const qLower = query.toLowerCase();
+    const presetMatches = OFFLINE_PRESETS.filter(function (preset) {
+      return preset.name.toLowerCase().includes(qLower);
+    }).map(function (preset) {
+      return { label: `${preset.name} (offline preset)`, lat: preset.lat, lon: preset.lon };
+    });
+
+    if (presetMatches.length > 0) {
+      renderLocationResults(presetMatches);
+      setStatus(`Found ${presetMatches.length} offline preset location(s). Select one below.`);
+      return;
+    }
+
+    if (locationBtn) {
+      locationBtn.disabled = true;
+    }
+    setStatus("Searching location...");
+    renderLocationResults([]);
+
+    try {
+      const url =
+        "https://nominatim.openstreetmap.org/search?format=jsonv2" +
+        `&q=${encodeURIComponent(query)}` +
+        "&limit=5&countrycodes=in&viewbox=78.20,17.60,78.60,17.25&bounded=0";
+
+      const response = await fetch(url, {
+        headers: { Accept: "application/json" }
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const results = (Array.isArray(data) ? data : [])
+        .slice(0, 5)
+        .map(function (entry) {
+          return {
+            label: entry.display_name || `${entry.lat}, ${entry.lon}`,
+            lat: Number(entry.lat),
+            lon: Number(entry.lon)
+          };
+        })
+        .filter(function (entry) {
+          return Number.isFinite(entry.lat) && Number.isFinite(entry.lon);
+        });
+
+      if (results.length === 0) {
+        renderLocationResults([]);
+        setStatus("No matching locations found. Try another search or click the map.");
+        return;
+      }
+
+      renderLocationResults(results);
+      setStatus(`Found ${results.length} location(s). Select one below.`);
+    } catch (error) {
+      renderLocationResults([]);
+      setStatus(
+        "Location search failed (offline or service unavailable). " +
+        "Try an offline preset (Woxsen, Hitech City, Gachibowli, Hussain Sagar, Secunderabad, Charminar) or click the map."
+      );
+    } finally {
+      if (locationBtn) {
+        locationBtn.disabled = false;
+      }
+    }
+  }
+
+  if (locationBtn) {
+    locationBtn.addEventListener("click", runLocationSearch);
+  }
+
+  if (locationInput) {
+    locationInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        runLocationSearch();
+      }
+    });
+  }
+
+  if (useMyLocationBtn) {
+    useMyLocationBtn.addEventListener("click", function () {
+      if (!navigator.geolocation) {
+        setStatus("Geolocation is not supported by your browser. Please click the map.");
+        return;
+      }
+
+      setStatus("Requesting your current location...");
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          setSelectedLocation(
+            pos.coords.latitude,
+            pos.coords.longitude,
+            "Your current location",
+            { fly: true }
+          );
+          if (locationResultsEl) {
+            locationResultsEl.classList.add("hidden");
+          }
+          setStatus("Using your current location.");
+        },
+        function (err) {
+          if (err && err.code === 1) {
+            setStatus("Location permission denied. Please allow access or click the map.");
+          } else {
+            setStatus("Could not determine your location. Please click the map.");
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     });
   }
 
