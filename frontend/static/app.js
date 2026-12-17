@@ -1,62 +1,108 @@
-/* OWNER: Pranav - plain JS + Leaflet */
+
+/* OWNER: Pranav - EcoPulse Frontend
+   Plain JavaScript + Leaflet
+   Synthetic sample result for frontend demo.
+*/
+
 (function () {
-  const DEFAULT_CENTER = [12.9716, 77.5946];
+  const DEFAULT_CENTER = [17.4990, 78.3160];
+
   const page = document.body.dataset.page;
   const statusEl = document.getElementById("status-msg");
-
-  function setStatus(msg) {
-    if (statusEl) {
-      statusEl.textContent = msg;
-    }
-  }
-
   const mapEl = document.getElementById("map");
+
   let map = null;
   let reportLayer = null;
   let analysisLayer = null;
 
+  // --------------------------------------------------
+  // STATUS MESSAGE
+  // --------------------------------------------------
+
+  function setStatus(message) {
+    if (statusEl) {
+      statusEl.textContent = message;
+    }
+  }
+
+  // --------------------------------------------------
+  // MAP INITIALIZATION
+  // --------------------------------------------------
+
   if (mapEl && typeof L !== "undefined") {
-    map = L.map("map").setView(DEFAULT_CENTER, 14);
+    map = L.map("map").setView(DEFAULT_CENTER, 13);
+
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 19,
+      maxZoom: 19
     }).addTo(map);
+
     reportLayer = L.layerGroup().addTo(map);
     analysisLayer = L.layerGroup().addTo(map);
 
+    // Citizen report map click fills coordinates
     if (page === "index") {
-      map.on("click", (evt) => {
+      map.on("click", function (event) {
         const latInput = document.getElementById("lat");
         const lonInput = document.getElementById("lon");
+
         if (latInput && lonInput) {
-          latInput.value = evt.latlng.lat.toFixed(6);
-          lonInput.value = evt.latlng.lng.toFixed(6);
+          latInput.value = event.latlng.lat.toFixed(6);
+          lonInput.value = event.latlng.lng.toFixed(6);
         }
       });
     }
   }
 
+  // --------------------------------------------------
+  // API HELPER
+  // --------------------------------------------------
+
   async function fetchJson(url, options) {
-    const res = await fetch(url, options);
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || `Request failed (${res.status})`);
+    const response = await fetch(url, options);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || `Request failed (${response.status})`);
     }
+
     return data;
   }
 
+  // --------------------------------------------------
+  // LOAD AND RENDER CITIZEN REPORTS
+  // --------------------------------------------------
+
   function renderReports(reports) {
+    if (!Array.isArray(reports)) {
+      reports = [];
+    }
+
+    const reportCoords = [];
+
     if (reportLayer) {
       reportLayer.clearLayers();
-      reports.forEach((rep) => {
-        L.circleMarker([rep.lat, rep.lon], {
+
+      reports.forEach(function (report) {
+        const lat = Number(report.lat);
+        const lon = Number(report.lon);
+
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+          return;
+        }
+
+        reportCoords.push([lat, lon]);
+
+        L.circleMarker([lat, lon], {
           radius: 7,
           color: "#1f6f50",
           fillColor: "#2d936c",
-          fillOpacity: 0.85,
+          fillOpacity: 0.85
         })
           .bindPopup(
-            `<strong>${rep.id}</strong><br>${rep.category} (${rep.symptom})<br>${rep.description || ""}`
+            `<strong>${report.id}</strong><br>
+             ${report.category} (${report.symptom})<br>
+             ${report.description || ""}`
           )
           .addTo(reportLayer);
       });
@@ -64,158 +110,650 @@
 
     const countEl = document.getElementById("report-count");
     const listEl = document.getElementById("report-list");
+
     if (countEl) {
       countEl.textContent = String(reports.length);
     }
+
     if (listEl) {
       listEl.innerHTML = "";
-      reports.forEach((rep) => {
+
+      reports.forEach(function (report) {
         const li = document.createElement("li");
-        li.textContent = `${rep.id} | ${rep.category} | ${rep.symptom} | (${rep.lat.toFixed(4)}, ${rep.lon.toFixed(4)})`;
+
+        li.textContent =
+          `${report.id} | ${report.category} | ${report.symptom} | ` +
+          `(${Number(report.lat).toFixed(4)}, ${Number(report.lon).toFixed(4)})`;
+
         listEl.appendChild(li);
       });
     }
+
+    // Fit map to all citizen report markers
+    if (map && reportCoords.length > 0) {
+      map.fitBounds(L.latLngBounds(reportCoords), {
+        padding: [35, 35],
+        maxZoom: 13
+      });
+    }
   }
+
+  // --------------------------------------------------
+  // LOAD REPORTS AND WATERWAY
+  // --------------------------------------------------
 
   async function loadReportsAndWaterway() {
     try {
       const [reports, waterway] = await Promise.all([
         fetchJson("/api/reports"),
-        fetchJson("/api/waterway"),
+        fetchJson("/api/waterway")
       ]);
+
       renderReports(reports);
 
       if (map && Array.isArray(waterway) && waterway.length > 0) {
         const coords = [];
-        waterway.forEach((node) => {
-          if (typeof node.lat === "number" && typeof node.lon === "number") {
-            coords.push([node.lat, node.lon]);
-            L.circleMarker([node.lat, node.lon], {
+
+        waterway.forEach(function (node) {
+          const lat = Number(node.lat);
+          const lon = Number(node.lon);
+
+          if (Number.isFinite(lat) && Number.isFinite(lon)) {
+            coords.push([lat, lon]);
+
+            L.circleMarker([lat, lon], {
               radius: 5,
               color: "#2b6cb0",
               fillColor: "#63b3ed",
-              fillOpacity: 0.8,
+              fillOpacity: 0.8
             })
               .bindPopup(`Waterway Node: ${node.name || node.node_id || "node"}`)
               .addTo(map);
           }
         });
+
         if (coords.length > 1) {
-          L.polyline(coords, { color: "#2b6cb0", weight: 2, dashArray: "4 4" }).addTo(map);
+          L.polyline(coords, {
+            color: "#2b6cb0",
+            weight: 2,
+            dashArray: "4 4"
+          }).addTo(map);
         }
       }
-    } catch (err) {
-      setStatus(err.message);
+    } catch (error) {
+      setStatus("Could not load reports: " + error.message);
     }
   }
+
+  // --------------------------------------------------
+  // SEED SYNTHETIC REPORTS
+  // --------------------------------------------------
 
   async function seedDemo() {
     try {
-      const res = await fetchJson("/api/demo/seed", { method: "POST" });
-      setStatus(`Loaded ${res.seeded} synthetic demo reports.`);
+      const result = await fetchJson("/api/demo/seed", {
+        method: "POST"
+      });
+
+      setStatus(`Loaded ${result.seeded} synthetic demo reports.`);
+
       await loadReportsAndWaterway();
-    } catch (err) {
-      setStatus(err.message);
+    } catch (error) {
+      setStatus("Demo loading failed: " + error.message);
     }
   }
+
+  // --------------------------------------------------
+  // SAMPLE ENGINE RESULT
+  // --------------------------------------------------
+
+  async function loadSampleResult() {
+    const result = await fetchJson("/static/sample_result.json");
+
+    renderEngineResult(result);
+
+    setStatus(
+      "Synthetic demo reconstruction complete. " +
+      "This is an illustrative result, not a real incident assessment."
+    );
+  }
+
+  // --------------------------------------------------
+  // INCIDENT OVERVIEW
+  // --------------------------------------------------
+
+  function renderIncidentOverview(result) {
+    const box = document.getElementById("incident-summary-box");
+
+    if (!box) return;
+
+    const clusters = result.clusters || [];
+    const candidates = result.candidates || [];
+
+    const totalReports = clusters.reduce(function (total, cluster) {
+      return total + (cluster.report_ids || []).length;
+    }, 0);
+
+    box.innerHTML = `
+      <div class="metric-grid">
+        <div class="metric">
+          <span class="metric-label">Suspected Clusters</span>
+          <strong>${clusters.length}</strong>
+        </div>
+
+        <div class="metric">
+          <span class="metric-label">Reports Grouped</span>
+          <strong>${totalReports}</strong>
+        </div>
+
+        <div class="metric">
+          <span class="metric-label">Candidate Leads</span>
+          <strong>${candidates.length}</strong>
+        </div>
+      </div>
+
+      <p>
+        Observations have been grouped into illustrative incident clusters
+        for further human investigation.
+      </p>
+
+      <p class="warning-text">
+        These are screening results only. No source or contamination has
+        been confirmed.
+      </p>
+    `;
+  }
+
+  // --------------------------------------------------
+  // PRIORITY SCORE AND FACTORS
+  // --------------------------------------------------
+
+  function renderPriority(result) {
+    const box = document.getElementById("priority-box");
+
+    if (!box) return;
+
+    const priority = result.priority || {
+      score: 0,
+      level: "Low",
+      factors: []
+    };
+
+    const score = Number(priority.score) || 0;
+    const factors = priority.factors || [];
+
+    const factorHTML = factors.map(function (factor) {
+      return `
+        <div class="factor-row">
+          <div class="factor-header">
+            <strong>${factor.name}</strong>
+            <span>+${factor.points}</span>
+          </div>
+
+          <p>${factor.explanation}</p>
+        </div>
+      `;
+    }).join("");
+
+    box.innerHTML = `
+      <div class="priority-score">
+        <div>
+          <span class="muted">Screening Priority</span>
+          <h2>${score}<span>/100</span></h2>
+        </div>
+
+        <span class="priority-level">${priority.level}</span>
+      </div>
+
+      <div class="score-track">
+        <div class="score-fill" style="width:${Math.max(0, Math.min(100, score))}%"></div>
+      </div>
+
+      <p class="muted">
+        Operational screening score — not a probability of pollution.
+      </p>
+
+      <h4>Priority Factors</h4>
+
+      ${factorHTML || "<p>No priority factors returned.</p>"}
+    `;
+  }
+
+  // --------------------------------------------------
+  // INCIDENT CLUSTERS
+  // --------------------------------------------------
+
+  function renderClusters(result) {
+    const box = document.getElementById("clusters-box");
+
+    if (!box) return;
+
+    const clusters = result.clusters || [];
+
+    if (clusters.length === 0) {
+      box.innerHTML = "<p>No suspected clusters returned.</p>";
+      return;
+    }
+
+    box.innerHTML = clusters.map(function (cluster) {
+      const reportIDs = cluster.report_ids || [];
+      const connectedReasons = cluster.why_connected || [];
+
+      return `
+        <div class="cluster-card">
+          <div class="cluster-header">
+            <strong>${cluster.cluster_id}</strong>
+            <span class="suspected-label">SUSPECTED</span>
+          </div>
+
+          <p><strong>Category:</strong> ${cluster.category_group}</p>
+
+          <p><strong>Reports:</strong> ${reportIDs.length}</p>
+
+          <p><strong>Start:</strong> ${formatDate(cluster.start)}</p>
+
+          <p><strong>End:</strong> ${formatDate(cluster.end)}</p>
+
+          <h4>Why connected?</h4>
+
+          <ul>
+            ${connectedReasons.map(reason => `<li>${reason}</li>`).join("")}
+          </ul>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // --------------------------------------------------
+  // CANDIDATE SOURCE COMPARISON
+  // --------------------------------------------------
+
+  function renderCandidates(result) {
+    const box = document.getElementById("candidates-box");
+
+    if (!box) return;
+
+    const candidates = result.candidates || [];
+
+    if (candidates.length === 0) {
+      box.innerHTML = "<p>No suspected source candidates returned.</p>";
+      return;
+    }
+
+    // Rank by score, highest first
+    const ranked = [...candidates].sort(function (a, b) {
+      return Number(b.score) - Number(a.score);
+    });
+
+    box.innerHTML = ranked.map(function (candidate, index) {
+      const explains = candidate.explained_report_ids || [];
+      const contradicts = candidate.contradicting_report_ids || [];
+      const reasons = candidate.reasons || [];
+
+      return `
+        <div class="candidate-card">
+
+          <div class="candidate-header">
+            <div>
+              <span class="candidate-rank">#${index + 1} Investigation Lead</span>
+              <h3>${candidate.name}</h3>
+              <span class="suspected-label">SUSPECTED — NOT CONFIRMED</span>
+            </div>
+
+            <div class="candidate-score">
+              ${candidate.score}<span>/100</span>
+            </div>
+          </div>
+
+          <p><strong>Node:</strong> ${candidate.node_id}</p>
+
+          <p>
+            <strong>Coordinates:</strong>
+            ${Number(candidate.lat).toFixed(4)},
+            ${Number(candidate.lon).toFixed(4)}
+          </p>
+
+          <h4>Reasons supporting this lead</h4>
+
+          <ul>
+            ${reasons.map(reason => `<li>${reason}</li>`).join("")}
+          </ul>
+
+          <div class="evidence-grid">
+            <div class="evidence-positive">
+              <h4>Evidence explained</h4>
+              <p>${explains.length ? explains.join(", ") : "No reports explained."}</p>
+            </div>
+
+            <div class="evidence-negative">
+              <h4>Evidence not explained / contradicting</h4>
+              <p>${contradicts.length ? contradicts.join(", ") : "No contradicting reports listed."}</p>
+            </div>
+          </div>
+
+        </div>
+      `;
+    }).join("");
+  }
+
+  // --------------------------------------------------
+  // TIMELINE
+  // --------------------------------------------------
+
+  function renderTimeline(result) {
+    const box = document.getElementById("timeline-box");
+
+    if (!box) return;
+
+    const clusters = result.clusters || [];
+
+    const events = [];
+
+    clusters.forEach(function (cluster) {
+      (cluster.timeline || []).forEach(function (event) {
+        events.push({
+          ...event,
+          cluster_id: cluster.cluster_id
+        });
+      });
+    });
+
+    events.sort(function (a, b) {
+      return new Date(a.timestamp) - new Date(b.timestamp);
+    });
+
+    if (events.length === 0) {
+      box.innerHTML = "<p>No timeline events available.</p>";
+      return;
+    }
+
+    box.innerHTML = `
+      <div class="timeline">
+        ${events.map(function (event) {
+          return `
+            <div class="timeline-event">
+              <div class="timeline-marker"></div>
+
+              <div class="timeline-content">
+                <span class="timeline-time">${formatDate(event.timestamp)}</span>
+
+                <strong>${event.report_id}</strong>
+
+                <p>${event.summary}</p>
+
+                <span class="muted">
+                  Cluster: ${event.cluster_id}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  // --------------------------------------------------
+  // EXPOSURE SCENARIO
+  // --------------------------------------------------
+
+  function renderExposure(result) {
+    const box = document.getElementById("exposure-box");
+
+    if (!box) return;
+
+    const exposure = result.exposure || {};
+    const downstream = exposure.downstream_node_ids || [];
+    const assumptions = exposure.assumptions || [];
+
+    box.innerHTML = `
+      <h4>Potential Downstream Nodes</h4>
+
+      ${
+        downstream.length
+          ? `<ul>${downstream.map(node => `<li>${node}</li>`).join("")}</ul>`
+          : "<p>No downstream nodes listed.</p>"
+      }
+
+      <h4>Scenario Assumptions</h4>
+
+      ${
+        assumptions.length
+          ? `<ul>${assumptions.map(item => `<li>${item}</li>`).join("")}</ul>`
+          : "<p>No exposure assumptions returned.</p>"
+      }
+
+      <p class="warning-text">
+        This is a screening scenario, not verified hydrological modelling
+        or a real exposure prediction.
+      </p>
+    `;
+  }
+
+  // --------------------------------------------------
+  // REPORT QUALITY
+  // --------------------------------------------------
+
+  function renderAssessments(result) {
+    const box = document.getElementById("assessments-box");
+
+    if (!box) return;
+
+    const assessments = result.report_assessments || [];
+
+    if (assessments.length === 0) {
+      box.innerHTML = "<p>No report quality assessments returned.</p>";
+      return;
+    }
+
+    box.innerHTML = assessments.map(function (assessment) {
+      const flags = assessment.flags || [];
+
+      return `
+        <div class="assessment-row">
+          <div>
+            <strong>${assessment.report_id}</strong>
+
+            <p class="muted">
+              ${flags.length ? flags.join(", ") : "No flags"}
+            </p>
+
+            ${
+              assessment.duplicate_of
+                ? `<p>Possible duplicate of ${assessment.duplicate_of}</p>`
+                : ""
+            }
+          </div>
+
+          <div class="quality-score">
+            ${assessment.quality_score}<span>/100</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // --------------------------------------------------
+  // WARNINGS AND ASSUMPTIONS
+  // --------------------------------------------------
+
+  function renderNotes(result) {
+    const box = document.getElementById("notes-box");
+
+    if (!box) return;
+
+    const assumptions = result.assumptions || [];
+    const warnings = result.warnings || [];
+
+    box.innerHTML = `
+      <h4>Assumptions (${assumptions.length})</h4>
+
+      ${
+        assumptions.length
+          ? `<ul>${assumptions.map(item => `<li>${item}</li>`).join("")}</ul>`
+          : "<p>None returned.</p>"
+      }
+
+      <h4>Warnings (${warnings.length})</h4>
+
+      ${
+        warnings.length
+          ? `<ul class="warning-list">${warnings.map(item => `<li>${item}</li>`).join("")}</ul>`
+          : "<p>None returned.</p>"
+      }
+    `;
+  }
+
+  // --------------------------------------------------
+  // DATE FORMATTING
+  // --------------------------------------------------
+
+  function formatDate(value) {
+    if (!value) return "Unknown time";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+
+    return date.toLocaleString();
+  }
+
+  // --------------------------------------------------
+  // MAP ANALYSIS LAYER
+  // --------------------------------------------------
+
+  function renderAnalysisMap(result) {
+    if (!map || !analysisLayer) return;
+
+    analysisLayer.clearLayers();
+
+    const analysisCoords = [];
+
+    // Draw suspected incident clusters
+    (result.clusters || []).forEach(function (cluster) {
+      const hotspot = cluster.hotspot;
+
+      if (!hotspot) return;
+
+      const lat = Number(hotspot.lat);
+      const lon = Number(hotspot.lon);
+
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+      analysisCoords.push([lat, lon]);
+
+      L.circle([lat, lon], {
+        radius: 250,
+        color: "#c05621",
+        fillColor: "#ed8936",
+        fillOpacity: 0.30,
+        weight: 3
+      })
+        .bindPopup(`
+          <strong>Suspected Cluster ${cluster.cluster_id}</strong><br>
+          Category: ${cluster.category_group}<br>
+          Reports: ${(cluster.report_ids || []).length}<br>
+          <em>Investigation lead only</em>
+        `)
+        .addTo(analysisLayer);
+    });
+
+    // Draw suspected source candidates
+    (result.candidates || []).forEach(function (candidate) {
+      const lat = Number(candidate.lat);
+      const lon = Number(candidate.lon);
+
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+
+      analysisCoords.push([lat, lon]);
+
+      L.circleMarker([lat, lon], {
+        radius: 10,
+        color: "#702459",
+        fillColor: "#b83280",
+        fillOpacity: 0.95,
+        weight: 3
+      })
+        .bindPopup(`
+          <strong>Suspected Source Lead</strong><br>
+          ${candidate.name}<br>
+          Score: ${candidate.score}/100<br>
+          <em>Not a confirmed polluter</em>
+        `)
+        .addTo(analysisLayer);
+    });
+
+    // Zoom to analysis features
+    if (analysisCoords.length > 0) {
+      map.fitBounds(L.latLngBounds(analysisCoords), {
+        padding: [45, 45],
+        maxZoom: 14
+      });
+    }
+  }
+
+  // --------------------------------------------------
+  // RENDER COMPLETE ENGINE RESULT
+  // --------------------------------------------------
 
   function renderEngineResult(result) {
-    const priorityBox = document.getElementById("priority-box");
-    const clustersBox = document.getElementById("clusters-box");
-    const candidatesBox = document.getElementById("candidates-box");
-    const notesBox = document.getElementById("notes-box");
-
-    if (priorityBox) {
-      const p = result.priority || { score: 0, level: "Low", factors: [] };
-      const factorItems = (p.factors || [])
-        .map((f) => `<li>${f.name} (+${f.points}): ${f.explanation}</li>`)
-        .join("");
-      priorityBox.innerHTML = `
-        <p><strong>Priority Level:</strong> ${p.level} (${p.score}/100) &mdash; <em>Engine ${result.engine_version}</em></p>
-        ${factorItems ? `<ul>${factorItems}</ul>` : "<p>No priority factors returned yet.</p>"}
-      `;
-    }
-
-    if (clustersBox) {
-      const clusters = result.clusters || [];
-      clustersBox.innerHTML = clusters.length
-        ? clusters
-            .map(
-              (c) =>
-                `<div><strong>${c.cluster_id}</strong> (${c.category_group}) — ${c.report_ids.length} reports</div>`
-            )
-            .join("")
-        : "<p>No suspected clusters returned (0 clusters).</p>";
-    }
-
-    if (candidatesBox) {
-      const candidates = result.candidates || [];
-      candidatesBox.innerHTML = candidates.length
-        ? candidates
-            .map(
-              (cand) =>
-                `<div><strong>${cand.name}</strong> (${cand.node_id}) — Score ${cand.score}/100</div>`
-            )
-            .join("")
-        : "<p>No candidate source locations returned (0 candidates).</p>";
-    }
-
-    if (notesBox) {
-      const assumptions = result.assumptions || [];
-      const warnings = result.warnings || [];
-      notesBox.innerHTML = `
-        <p><strong>Assumptions (${assumptions.length}):</strong> ${assumptions.join("; ") || "None"}</p>
-        <p><strong>Warnings (${warnings.length}):</strong> ${warnings.join("; ") || "None"}</p>
-      `;
-    }
-
-    if (analysisLayer) {
-      analysisLayer.clearLayers();
-      (result.clusters || []).forEach((c) => {
-        if (c.hotspot && typeof c.hotspot.lat === "number" && typeof c.hotspot.lon === "number") {
-          L.circle([c.hotspot.lat, c.hotspot.lon], {
-            radius: 180,
-            color: "#c05621",
-            fillColor: "#ed8936",
-            fillOpacity: 0.25,
-          })
-            .bindPopup(`Suspected Cluster ${c.cluster_id} (${c.category_group})`)
-            .addTo(analysisLayer);
-        }
-      });
-      (result.candidates || []).forEach((cand) => {
-        L.marker([cand.lat, cand.lon])
-          .bindPopup(`Candidate Lead: ${cand.name} (Score ${cand.score}/100)`)
-          .addTo(analysisLayer);
-      });
-    }
+    renderIncidentOverview(result);
+    renderPriority(result);
+    renderClusters(result);
+    renderCandidates(result);
+    renderTimeline(result);
+    renderExposure(result);
+    renderAssessments(result);
+    renderNotes(result);
+    renderAnalysisMap(result);
   }
+
+  // --------------------------------------------------
+  // RECONSTRUCTION BUTTON
+  // --------------------------------------------------
 
   async function runReconstruction() {
     try {
-      const result = await fetchJson("/api/reconstruct", { method: "POST" });
-      renderEngineResult(result);
-      setStatus(`Reconstruction complete (engine ${result.engine_version}).`);
-    } catch (err) {
-      setStatus(err.message);
+      setStatus("Loading synthetic incident reconstruction...");
+
+      // Load local synthetic result for frontend demo
+      const result = await loadSampleResult();
+
+      return result;
+    } catch (error) {
+      setStatus("Reconstruction failed: " + error.message);
     }
   }
 
+  // --------------------------------------------------
+  // BUTTON LISTENERS
+  // --------------------------------------------------
+
   const seedBtn = document.getElementById("seed-demo-btn");
+
   if (seedBtn) {
     seedBtn.addEventListener("click", seedDemo);
   }
 
   const reconstructBtn = document.getElementById("reconstruct-btn");
+
   if (reconstructBtn) {
     reconstructBtn.addEventListener("click", runReconstruction);
   }
 
+  // --------------------------------------------------
+  // CITIZEN REPORT FORM
+  // --------------------------------------------------
+
   const form = document.getElementById("report-form");
+
   if (form) {
-    form.addEventListener("submit", async (evt) => {
-      evt.preventDefault();
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
       const severityRaw = document.getElementById("severity").value;
+
       const payload = {
         reporter_id: document.getElementById("reporter_id").value,
         lat: parseFloat(document.getElementById("lat").value),
@@ -224,22 +762,33 @@
         symptom: document.getElementById("symptom").value,
         severity: severityRaw === "" ? null : parseInt(severityRaw, 10),
         description: document.getElementById("description").value,
-        has_photo: document.getElementById("has_photo").checked,
+        has_photo: document.getElementById("has_photo").checked
       };
+
       try {
         const created = await fetchJson("/api/reports", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
         });
+
         setStatus(`Saved report ${created.id}.`);
+
         document.getElementById("description").value = "";
+
         await loadReportsAndWaterway();
-      } catch (err) {
-        setStatus(err.message);
+      } catch (error) {
+        setStatus("Report submission failed: " + error.message);
       }
     });
   }
 
+  // --------------------------------------------------
+  // INITIAL LOAD
+  // --------------------------------------------------
+
   loadReportsAndWaterway();
+
 })();

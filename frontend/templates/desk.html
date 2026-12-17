@@ -1,23 +1,36 @@
+
 <!-- OWNER: Pranav - plain HTML + Leaflet via CDN -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>EcoPulse — Investigator Desk</title>
+
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
     crossorigin=""
   />
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}"
+  />
 </head>
+
 <body data-page="desk">
+
+  <!-- HEADER -->
   <header class="topbar">
     <div>
       <h1>EcoPulse Investigator Desk</h1>
-      <p class="subtitle">Suspected incident clusters, candidate source leads, and verification priority</p>
+      <p class="subtitle">
+        Environmental incident intelligence and investigation prioritization
+      </p>
     </div>
+
     <nav class="nav-links">
       <a href="/">Report Map</a>
       <a href="/desk" class="active">Investigator Desk</a>
@@ -25,46 +38,162 @@
   </header>
 
   <main class="layout">
+
+    <!-- LEFT: MAP AND INCIDENT OVERVIEW -->
     <section class="panel map-panel">
+
       <div class="panel-header">
-        <h2>Investigation Lead Map</h2>
+        <div>
+          <h2>Investigation Lead Map</h2>
+          <p class="hint">
+            Spatial overview of reported observations and suspected source leads.
+          </p>
+        </div>
+
         <div class="actions">
-          <button id="seed-demo-btn" type="button" class="btn secondary">Load Synthetic Demo</button>
-          <button id="reconstruct-btn" type="button" class="btn primary">Run Reconstruction</button>
+          <button
+            id="seed-demo-btn"
+            type="button"
+            class="btn secondary"
+          >
+            Load Synthetic Demo
+          </button>
+
+          <button
+            id="reconstruct-btn"
+            type="button"
+            class="btn primary"
+          >
+            Reconstruct This Incident
+          </button>
         </div>
       </div>
-      <p class="hint">All outputs are screening leads for human verification, not confirmed findings. Demo data is synthetic.</p>
-      <div id="map" class="map-box"></div>
-      <p id="status-msg" class="status-msg" role="status"></p>
-    </section>
 
-    <section class="panel desk-panel">
-      <h2>Investigation Priority</h2>
-      <div id="priority-box" class="card">
-        <p>Run reconstruction to view priority score and contributing factors.</p>
+      <div class="notice">
+        <span class="badge synthetic-badge">
+          SYNTHETIC DEMO DATA
+        </span>
+
+        <span>
+          Candidate locations are suspected leads for human verification,
+          not confirmed pollution sources.
+        </span>
       </div>
 
-      <h3>Suspected Clusters</h3>
+      <div class="map-legend">
+        <span><i class="legend-dot report-dot"></i> Citizen reports</span>
+        <span><i class="legend-dot cluster-dot"></i> Suspected incident cluster</span>
+        <span><i class="legend-dot candidate-dot"></i> Suspected source candidate</span>
+      </div>
+
+      <div id="map" class="map-box"></div>
+
+      <p id="status-msg" class="status-msg" role="status">
+        Load synthetic demo data or run reconstruction to begin.
+      </p>
+
+      <!-- INCIDENT SUMMARY -->
+      <div class="section-heading">
+        <h3>Incident Overview</h3>
+        <span class="muted">Screening summary</span>
+      </div>
+
+      <div id="incident-summary-box" class="card">
+        <p>
+          No incident reconstructed yet. Run reconstruction to see
+          connected observations and investigation leads.
+        </p>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="section-heading">
+        <h3>Incident Timeline</h3>
+        <span class="muted">Reported observation sequence</span>
+      </div>
+
+      <div id="timeline-box" class="card timeline-card">
+        <p>No timeline available yet.</p>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: INVESTIGATION ANALYSIS -->
+    <section class="panel desk-panel">
+
+      <!-- PRIORITY -->
+      <div class="section-heading">
+        <h2>Investigation Priority</h2>
+        <span class="muted">Verification urgency</span>
+      </div>
+
+      <div id="priority-box" class="card priority-card">
+        <p>
+          Run reconstruction to view the investigation priority score
+          and its contributing factors.
+        </p>
+      </div>
+
+      <!-- CLUSTERS -->
+      <div class="section-heading">
+        <h3>Suspected Incident Clusters</h3>
+      </div>
+
       <div id="clusters-box" class="card">
         <p>No suspected clusters yet.</p>
       </div>
 
-      <h3>Candidate Source Locations</h3>
-      <div id="candidates-box" class="card">
-        <p>No candidate source locations yet.</p>
+      <!-- CANDIDATES -->
+      <div class="section-heading">
+        <h3>Ranked Suspected Sources</h3>
+        <span class="muted">Investigation leads only</span>
       </div>
 
-      <h3>Warnings &amp; Assumptions</h3>
+      <div id="candidates-box" class="card">
+        <p>No candidate source locations returned yet.</p>
+      </div>
+
+      <!-- EXPOSURE -->
+      <div class="section-heading">
+        <h3>Potential Downstream Exposure</h3>
+      </div>
+
+      <div id="exposure-box" class="card">
+        <p>
+          No exposure scenario available. Downstream screening assumptions
+          will be displayed here when returned by the engine.
+        </p>
+      </div>
+
+      <!-- REPORT QUALITY -->
+      <div class="section-heading">
+        <h3>Report Evidence Quality</h3>
+      </div>
+
+      <div id="assessments-box" class="card">
+        <p>No report quality assessments available yet.</p>
+      </div>
+
+      <!-- WARNINGS -->
+      <div class="section-heading">
+        <h3>Warnings &amp; Assumptions</h3>
+      </div>
+
       <div id="notes-box" class="card">
         <p>No engine notes yet.</p>
       </div>
+
     </section>
+
   </main>
 
+  <!-- LEAFLET -->
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     crossorigin=""
   ></script>
+
+  <!-- ECOPULSE FRONTEND -->
   <script src="{{ url_for('static', filename='app.js') }}"></script>
+
 </body>
 </html>
