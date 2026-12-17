@@ -1,0 +1,392 @@
+{
+  "engine_version": "0.1.0",
+  "assumptions": [
+    "Demo Creek waterway and flow directions are configured by the team, not measured hydrology",
+    "Candidate sources are configured nodes only",
+    "Reports within 2.0 km and 36 h of each other in the same incident group are linked (single-link)",
+    "Duplicate = same reporter, same symptom, within 0.3 km and 6 h",
+    "Scores are heuristic investigation priorities, not probabilities",
+    "All demo data is synthetic"
+  ],
+  "report_assessments": [
+    {
+      "report_id": "R001",
+      "quality_score": 85,
+      "flags": [
+        "no_photo"
+      ],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R002",
+      "quality_score": 100,
+      "flags": [],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R003",
+      "quality_score": 100,
+      "flags": [],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R004",
+      "quality_score": 100,
+      "flags": [
+        "disputed_by:R010"
+      ],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R005",
+      "quality_score": 100,
+      "flags": [],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R006",
+      "quality_score": 100,
+      "flags": [],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R007",
+      "quality_score": 85,
+      "flags": [
+        "no_photo"
+      ],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R008",
+      "quality_score": 30,
+      "flags": [
+        "duplicate"
+      ],
+      "duplicate_of": "R002"
+    },
+    {
+      "report_id": "R009",
+      "quality_score": 63,
+      "flags": [
+        "missing_severity",
+        "vague_description",
+        "no_photo",
+        "disputed_by:R010"
+      ],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R010",
+      "quality_score": 70,
+      "flags": [
+        "no_photo",
+        "uncorroborated",
+        "disputes:R004",
+        "disputes:R009"
+      ],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R011",
+      "quality_score": 85,
+      "flags": [
+        "no_photo"
+      ],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R012",
+      "quality_score": 85,
+      "flags": [
+        "uncorroborated"
+      ],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R013",
+      "quality_score": 70,
+      "flags": [
+        "no_photo",
+        "uncorroborated"
+      ],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R014",
+      "quality_score": 85,
+      "flags": [
+        "uncorroborated"
+      ],
+      "duplicate_of": null
+    },
+    {
+      "report_id": "R015",
+      "quality_score": 70,
+      "flags": [
+        "no_photo",
+        "uncorroborated"
+      ],
+      "duplicate_of": null
+    }
+  ],
+  "clusters": [
+    {
+      "cluster_id": "C1",
+      "report_ids": [
+        "R001",
+        "R002",
+        "R011",
+        "R003",
+        "R004",
+        "R009",
+        "R005",
+        "R006",
+        "R007"
+      ],
+      "category_group": "water",
+      "start": "2026-12-15T07:50:00",
+      "end": "2026-12-16T14:00:00",
+      "hotspot": {
+        "lat": 17.4956,
+        "lon": 78.3192
+      },
+      "timeline": [
+        {
+          "report_id": "R001",
+          "timestamp": "2026-12-15T07:50:00",
+          "summary": "foul_odor (severity 2) near Tannery Drain Junction"
+        },
+        {
+          "report_id": "R002",
+          "timestamp": "2026-12-15T08:30:00",
+          "summary": "discoloration (severity 3) near Market Outfall"
+        },
+        {
+          "report_id": "R011",
+          "timestamp": "2026-12-15T09:20:00",
+          "summary": "discoloration (severity 2) near Hill Spring (upstream reference)"
+        },
+        {
+          "report_id": "R003",
+          "timestamp": "2026-12-15T10:10:00",
+          "summary": "foam (severity 3) near Market Outfall"
+        },
+        {
+          "report_id": "R004",
+          "timestamp": "2026-12-15T15:40:00",
+          "summary": "fish_death (severity 5) near Bridge Point"
+        },
+        {
+          "report_id": "R009",
+          "timestamp": "2026-12-15T16:10:00",
+          "summary": "foul_odor (severity unknown) near Bridge Point"
+        },
+        {
+          "report_id": "R005",
+          "timestamp": "2026-12-16T09:00:00",
+          "summary": "fish_death (severity 4) near Lake Inlet"
+        },
+        {
+          "report_id": "R006",
+          "timestamp": "2026-12-16T11:30:00",
+          "summary": "discoloration (severity 4) near Lake Inlet"
+        },
+        {
+          "report_id": "R007",
+          "timestamp": "2026-12-16T14:00:00",
+          "summary": "foam (severity 3) near Lake Shore"
+        }
+      ],
+      "why_connected": [
+        "9 reports from 9 distinct reporters in 'water' group",
+        "Time span: 30.17 hours",
+        "Maximum spatial spread between members: 5.67 km",
+        "Observed symptoms: discoloration (3), fish_death (2), foam (2), foul_odor (2)",
+        "R004 - R009: 0.12 km apart, 0.5 h apart",
+        "R005 - R006: 0.16 km apart, 2.5 h apart",
+        "R002 - R003: 0.17 km apart, 1.67 h apart",
+        "R001 - R002: 0.94 km apart, 0.67 h apart",
+        "R006 - R007: 1.0 km apart, 2.5 h apart",
+        "R003 - R004: 1.05 km apart, 5.5 h apart"
+      ]
+    }
+  ],
+  "unclustered": [
+    {
+      "report_id": "R008",
+      "reason": "duplicate of R002"
+    },
+    {
+      "report_id": "R010",
+      "reason": "no_visible_issue report (kept as contradicting evidence, not clustered)"
+    },
+    {
+      "report_id": "R012",
+      "reason": "isolated: no related report within 2.0 km and 36 h"
+    },
+    {
+      "report_id": "R013",
+      "reason": "isolated: no related report within 2.0 km and 36 h"
+    },
+    {
+      "report_id": "R014",
+      "reason": "isolated: no related report within 2.0 km and 36 h"
+    },
+    {
+      "report_id": "R015",
+      "reason": "isolated: no related report within 2.0 km and 36 h"
+    }
+  ],
+  "candidates": [
+    {
+      "node_id": "N2",
+      "name": "Tannery Drain Junction",
+      "lat": 17.512,
+      "lon": 78.306,
+      "score": 67,
+      "explained_report_ids": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R009",
+        "R005",
+        "R006",
+        "R007"
+      ],
+      "contradicting_report_ids": [
+        "R011"
+      ],
+      "reasons": [
+        "Explains 8 of 9 on-channel reports: R001, R002, R003, R004, R009, R005, R006, R007.",
+        "Coverage: 35.4/40 points.",
+        "Source adjacency: 19.2/20 points (earliest explained report R001 is 0.12 km from Tannery Drain Junction).",
+        "Timing consistency: 15.0/15 points (25/25 channel-ordered pairs consistent).",
+        "Reporter independence: 10.0/10 points (8 distinct reporters among explained).",
+        "Contradiction penalty: -12.8 points (1 upstream contradicting report(s)).",
+        "R011 is upstream of this site at Hill Spring (upstream reference) (discoloration), which argues against it as the origin",
+        "0 unexplained on-channel reports on a different branch.",
+        "Heuristic investigation-priority score, not a probability."
+      ]
+    },
+    {
+      "node_id": "T1",
+      "name": "Brick Kiln Drain",
+      "lat": 17.4995,
+      "lon": 78.3105,
+      "score": 58,
+      "explained_report_ids": [
+        "R004",
+        "R009",
+        "R005",
+        "R006",
+        "R007"
+      ],
+      "contradicting_report_ids": [],
+      "reasons": [
+        "Explains 5 of 9 on-channel reports: R004, R009, R005, R006, R007.",
+        "Coverage: 19.9/40 points.",
+        "Source adjacency: 13.6/20 points (earliest explained report R004 is 0.97 km from Brick Kiln Drain).",
+        "Timing consistency: 15.0/15 points (8/8 channel-ordered pairs consistent).",
+        "Reporter independence: 10.0/10 points (5 distinct reporters among explained).",
+        "Contradiction penalty: -0.0 points (0 upstream contradicting report(s)).",
+        "4 unexplained on-channel report(s) lie on a different branch: R001, R002, R011, R003.",
+        "Heuristic investigation-priority score, not a probability."
+      ]
+    },
+    {
+      "node_id": "N3",
+      "name": "Market Outfall",
+      "lat": 17.504,
+      "lon": 78.313,
+      "score": 50,
+      "explained_report_ids": [
+        "R002",
+        "R003",
+        "R004",
+        "R009",
+        "R005",
+        "R006",
+        "R007"
+      ],
+      "contradicting_report_ids": [
+        "R001",
+        "R011"
+      ],
+      "reasons": [
+        "Explains 7 of 9 on-channel reports: R002, R003, R004, R009, R005, R006, R007.",
+        "Coverage: 30.8/40 points.",
+        "Source adjacency: 19.4/20 points (earliest explained report R002 is 0.09 km from Market Outfall).",
+        "Timing consistency: 15.0/15 points (18/18 channel-ordered pairs consistent).",
+        "Reporter independence: 10.0/10 points (7 distinct reporters among explained).",
+        "Contradiction penalty: -25.5 points (2 upstream contradicting report(s)).",
+        "R001 is upstream of this site at Tannery Drain Junction (foul_odor), which argues against it as the origin",
+        "R011 is upstream of this site at Hill Spring (upstream reference) (discoloration), which argues against it as the origin",
+        "0 unexplained on-channel reports on a different branch.",
+        "Heuristic investigation-priority score, not a probability."
+      ]
+    }
+  ],
+  "priority": {
+    "score": 90,
+    "level": "Critical",
+    "factors": [
+      {
+        "name": "Severity",
+        "points": 21.7,
+        "explanation": "Top 3 report severities average 4.33/5 ([5, 4, 4])."
+      },
+      {
+        "name": "Independent reporters",
+        "points": 20.0,
+        "explanation": "9 distinct reporter(s) contributed to this suspected cluster (capped at 8 for full 20 points)."
+      },
+      {
+        "name": "Evidence quality",
+        "points": 13.6,
+        "explanation": "Member reports have a mean evidence quality score of 90.9/100."
+      },
+      {
+        "name": "Wildlife impact",
+        "points": 10.0,
+        "explanation": "2 member report(s) describe suspected fish_death."
+      },
+      {
+        "name": "Sensitive receptor",
+        "points": 15.0,
+        "explanation": "Configured downstream chain from N2 reaches sensitive lake receptor(s): Lake Shore."
+      },
+      {
+        "name": "Persistence",
+        "points": 6.3,
+        "explanation": "Suspected cluster spans 30.17 hours (48 hours yields maximum 10 points)."
+      },
+      {
+        "name": "Source lead strength",
+        "points": 3.4,
+        "explanation": "Top candidate lead N2 scored 67/100."
+      }
+    ]
+  },
+  "exposure": {
+    "downstream_node_ids": [
+      "N2",
+      "N3",
+      "N4",
+      "N5",
+      "N6"
+    ],
+    "assumptions": [
+      "Flow direction is configured by the team",
+      "No travel-time or dilution model is applied",
+      "Exposure list reflects configured downstream nodes from the top candidate lead, not measured contaminant transport"
+    ]
+  },
+  "warnings": [
+    "Synthetic demo data on a fictional waterway; results are investigation leads, not findings.",
+    "Top candidates are close; verify more than one site",
+    "Cluster includes report(s) with disputed_by flags: R004, R009.",
+    "Top candidate N2 (Tannery Drain Junction) has contradicting upstream report(s): R011."
+  ]
+}
