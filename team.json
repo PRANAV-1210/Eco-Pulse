@@ -1,0 +1,42 @@
+{
+  "team_name": "NxtScreen Builders",
+  "hackathon": "WoxHack 2026",
+  "organizer": "SYNTA[X] Club, Woxsen University",
+  "format": "8-hour on-campus hackathon",
+  "project_name": "EcoPulse",
+  "tagline": "EcoPulse doesn't wait for one catastrophic pollution report. It connects the small warning signs and tells investigators where to look first.",
+  "problem_statement": {
+    "id": "8.5",
+    "title": "EcoPulse – Identifying Environmental Damage Before It Becomes Irreversible",
+    "summary": "Environmental damage often goes unnoticed until it reaches a serious stage. Illegal dumping, sudden changes in river quality, deforestation, unusual fish deaths, and damage to natural ecosystems can gradually affect entire communities, and residents have no simple way to report these changes to the right authorities. The challenge is to build a community-driven environmental monitoring platform that lets people report suspicious environmental changes and helps identify patterns that may indicate a larger ecological problem, combining local reports, images, location information, and available environmental data to highlight areas that need investigation.",
+    "expected_functionalities": [
+      "Allow users to report environmental damage with photos and location",
+      "Categorize reports such as water pollution, illegal dumping, deforestation, and unusual wildlife deaths",
+      "Display reported incidents on an interactive map",
+      "Identify repeated complaints or unusual patterns in the same area",
+      "Generate alerts for locations requiring investigation",
+      "Provide an environmental monitoring dashboard"
+    ],
+    "real_world_use": "Environmental protection, pollution monitoring, ecosystem conservation, and prevention of environmental disasters."
+  },
+  "solution_summary": "EcoPulse is an explainable environmental incident screening and investigation-prioritization system. It links scattered citizen reports into suspected incident clusters, scores evidence quality, ranks candidate upstream source locations on a configured waterway, assigns an explainable investigation priority, and recommends where human investigators should verify first.",
+  "approach": [
+    "Evidence quality scoring with duplicate and contradiction detection",
+    "Single-link spatio-temporal clustering of related reports",
+    "Candidate source ranking on a configured waterway graph",
+    "Explainable priority score with visible factors, warnings and uncertainty"
+  ],
+  "limitations": [
+    "Does not detect or confirm pollution or identify verified polluters",
+    "Waterway and flow directions are configured by the team, not measured hydrology",
+    "Scores are heuristic investigation priorities, not probabilities",
+    "All demo data is synthetic"
+  ],
+  "tech_stack": ["Python 3.11+", "Flask", "SQLite", "HTML/CSS/JavaScript", "Leaflet", "Google Antigravity (AI-assisted development)"],
+  "repository": "https://github.com/PRANAV-1210/Eco-Pulse",
+  "members": [
+    {"name": "Gourav", "role": "AI/ML lead: intelligence engine (analysis/)", "github": "Gourav-aiml"},
+    {"name": "Yash Raj", "role": "Backend: Flask API and SQLite (backend/)", "github": "yash-raj-developer"},
+    {"name": "Pranav Yeddula", "role": "Frontend: map, report form and investigator desk (frontend/)", "github": "PRANAV-1210"}
+  ]
+}
