@@ -101,7 +101,11 @@
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || `Request failed (${response.status})`);
+      const base = data.error || `Request failed (${response.status})`;
+      const details = Array.isArray(data.details)
+        ? data.details.join("; ")
+        : (data.details || "");
+      throw new Error(details ? `${base}: ${details}` : base);
     }
 
     return data;
@@ -815,18 +819,67 @@
   // CITIZEN REPORT FORM
   // --------------------------------------------------
 
+  const REPORTER_STORAGE_KEY = "ecopulse_reporter_id";
+
+  function getOrCreateReporterId() {
+    let saved = "";
+    try {
+      saved = (localStorage.getItem(REPORTER_STORAGE_KEY) || "").trim();
+    } catch (e) {
+      saved = "";
+    }
+
+    if (saved) {
+      return saved;
+    }
+
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let suffix = "";
+    for (let i = 0; i < 4; i++) {
+      suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const generated = `citizen-${suffix}`;
+
+    try {
+      localStorage.setItem(REPORTER_STORAGE_KEY, generated);
+    } catch (e) {
+      // Ignore storage errors (e.g. private browsing)
+    }
+
+    return generated;
+  }
+
+  const reporterIdInput = document.getElementById("reporter_id");
+  if (reporterIdInput && !reporterIdInput.value.trim()) {
+    reporterIdInput.value = getOrCreateReporterId();
+  }
+
   const form = document.getElementById("report-form");
 
   if (form) {
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
 
+      if (reporterIdInput && !reporterIdInput.value.trim()) {
+        reporterIdInput.value = getOrCreateReporterId();
+      }
+
+      const latRaw = document.getElementById("lat").value.trim();
+      const lonRaw = document.getElementById("lon").value.trim();
+      const latVal = parseFloat(latRaw);
+      const lonVal = parseFloat(lonRaw);
+
+      if (latRaw === "" || lonRaw === "" || !Number.isFinite(latVal) || !Number.isFinite(lonVal)) {
+        setStatus("Click the map or search a location first");
+        return;
+      }
+
       const severityRaw = document.getElementById("severity").value;
 
       const payload = {
-        reporter_id: document.getElementById("reporter_id").value,
-        lat: parseFloat(document.getElementById("lat").value),
-        lon: parseFloat(document.getElementById("lon").value),
+        reporter_id: reporterIdInput ? reporterIdInput.value.trim() : getOrCreateReporterId(),
+        lat: latVal,
+        lon: lonVal,
         category: document.getElementById("category").value,
         symptom: document.getElementById("symptom").value,
         severity: severityRaw === "" ? null : parseInt(severityRaw, 10),
