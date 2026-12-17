@@ -1,0 +1,111 @@
+<!-- OWNER: Pranav - plain HTML + Leaflet via CDN -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoPulse — Citizen Reporting &amp; Screening Map</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body data-page="index">
+  <header class="topbar">
+    <div>
+      <h1>EcoPulse</h1>
+      <p class="subtitle">Explainable environmental incident screening &amp; investigation-prioritization</p>
+    </div>
+    <nav class="nav-links">
+      <a href="/" class="active">Report Map</a>
+      <a href="/desk">Investigator Desk</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="panel map-panel">
+      <div class="panel-header">
+        <h2>Suspected Incident Map</h2>
+        <button id="seed-demo-btn" type="button" class="btn secondary">Load Synthetic Demo Reports</button>
+      </div>
+      <p class="hint">Click anywhere on the map to populate coordinates for a new report. Demo data is synthetic.</p>
+      <div id="map" class="map-box"></div>
+    </section>
+
+    <section class="panel form-panel">
+      <h2>Submit Citizen Observation</h2>
+      <form id="report-form" class="report-form">
+        <label>
+          Reporter ID
+          <input type="text" id="reporter_id" name="reporter_id" value="citizen-01" required />
+        </label>
+
+        <div class="row">
+          <label>
+            Latitude
+            <input type="number" step="any" id="lat" name="lat" value="12.9716" required />
+          </label>
+          <label>
+            Longitude
+            <input type="number" step="any" id="lon" name="lon" value="77.5946" required />
+          </label>
+        </div>
+
+        <label>
+          Category
+          <select id="category" name="category" required>
+            <option value="water_pollution">water_pollution</option>
+            <option value="illegal_dumping">illegal_dumping</option>
+            <option value="deforestation">deforestation</option>
+            <option value="wildlife_death">wildlife_death</option>
+            <option value="air_pollution">air_pollution</option>
+          </select>
+        </label>
+
+        <label>
+          Observed Symptom
+          <select id="symptom" name="symptom" required>
+            <option value="discoloration">discoloration</option>
+            <option value="foam">foam</option>
+            <option value="fish_death">fish_death</option>
+            <option value="foul_odor">foul_odor</option>
+            <option value="dumping">dumping</option>
+            <option value="smoke">smoke</option>
+            <option value="tree_felling">tree_felling</option>
+            <option value="no_visible_issue">no_visible_issue</option>
+          </select>
+        </label>
+
+        <label>
+          Perceived Severity (1–5, optional)
+          <input type="number" id="severity" name="severity" min="1" max="5" placeholder="1-5 or leave blank" />
+        </label>
+
+        <label>
+          Description
+          <textarea id="description" name="description" rows="3" placeholder="Describe what was observed..."></textarea>
+        </label>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="has_photo" name="has_photo" />
+          Photo attached
+        </label>
+
+        <button type="submit" class="btn primary">Submit Report</button>
+      </form>
+      <p id="status-msg" class="status-msg" role="status"></p>
+
+      <h3>Stored Reports (<span id="report-count">0</span>)</h3>
+      <ul id="report-list" class="item-list"></ul>
+    </section>
+  </main>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

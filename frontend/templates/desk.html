@@ -1,0 +1,70 @@
+<!-- OWNER: Pranav - plain HTML + Leaflet via CDN -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoPulse — Investigator Desk</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body data-page="desk">
+  <header class="topbar">
+    <div>
+      <h1>EcoPulse Investigator Desk</h1>
+      <p class="subtitle">Suspected incident clusters, candidate source leads, and verification priority</p>
+    </div>
+    <nav class="nav-links">
+      <a href="/">Report Map</a>
+      <a href="/desk" class="active">Investigator Desk</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="panel map-panel">
+      <div class="panel-header">
+        <h2>Investigation Lead Map</h2>
+        <div class="actions">
+          <button id="seed-demo-btn" type="button" class="btn secondary">Load Synthetic Demo</button>
+          <button id="reconstruct-btn" type="button" class="btn primary">Run Reconstruction</button>
+        </div>
+      </div>
+      <p class="hint">All outputs are screening leads for human verification, not confirmed findings. Demo data is synthetic.</p>
+      <div id="map" class="map-box"></div>
+      <p id="status-msg" class="status-msg" role="status"></p>
+    </section>
+
+    <section class="panel desk-panel">
+      <h2>Investigation Priority</h2>
+      <div id="priority-box" class="card">
+        <p>Run reconstruction to view priority score and contributing factors.</p>
+      </div>
+
+      <h3>Suspected Clusters</h3>
+      <div id="clusters-box" class="card">
+        <p>No suspected clusters yet.</p>
+      </div>
+
+      <h3>Candidate Source Locations</h3>
+      <div id="candidates-box" class="card">
+        <p>No candidate source locations yet.</p>
+      </div>
+
+      <h3>Warnings &amp; Assumptions</h3>
+      <div id="notes-box" class="card">
+        <p>No engine notes yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
